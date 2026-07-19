@@ -1,0 +1,69 @@
+.examples-dialog {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text);
+  padding: 24px 28px;
+  width: min(34rem, calc(100vw - 48px));
+  box-shadow: var(--shadow);
+}
+
+.examples-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.examples-dialog h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.examples-intro {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.examples-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.examples-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.examples-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.examples-item h3 {
+  margin: 0;
+  font-size: 14px;
+  font-family: var(--mono);
+}
+
+.examples-tagline {
+  margin: 2px 0 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.examples-description {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.examples-actions {
+  margin-top: 16px;
+  text-align: right;
+}

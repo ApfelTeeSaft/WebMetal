@@ -1,0 +1,376 @@
+.isa-designer {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.isa-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* --- Left column: settings + instruction list --- */
+
+.isa-list {
+  width: 260px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-right: 1px solid var(--border);
+  background: var(--bg-panel);
+  overflow-y: auto;
+}
+
+.isa-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.isa-opcode-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.isa-field-caption {
+  flex-basis: 100%;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.isa-instr-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.isa-instr-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 10px;
+  font: inherit;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.isa-instr-item:hover {
+  background: var(--hover-bg);
+}
+
+.isa-instr-item-active {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.isa-instr-mnemonic {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.isa-instr-meta {
+  font-size: 11px;
+  font-family: var(--mono);
+}
+
+/* --- Detail editor --- */
+
+.isa-detail {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.isa-empty {
+  max-width: 52ch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--text);
+}
+
+.instr-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 900px;
+}
+
+.instr-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.instr-hex {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text);
+  padding-bottom: 8px;
+}
+
+.isa-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.isa-field > span {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.isa-field input[type='text'],
+.isa-field textarea {
+  min-width: 180px;
+}
+
+.isa-field input[type='number'] {
+  width: 80px;
+}
+
+.instr-flags {
+  display: flex;
+  gap: 14px;
+}
+
+.instr-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.instr-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.instr-section-head h3 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.isa-hint {
+  font-size: 12.5px;
+  color: var(--text);
+  opacity: 0.8;
+}
+
+.instr-delete {
+  align-self: flex-start;
+}
+
+/* --- Operand rows --- */
+
+.operand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel);
+}
+
+.operand-name {
+  width: 90px;
+  font-family: var(--mono);
+}
+
+/* --- Micro-op rows --- */
+
+.mo-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel);
+}
+
+.mo-step {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text);
+  padding-top: 7px;
+  width: 16px;
+  text-align: right;
+  flex: none;
+}
+
+.mo-op {
+  font-family: var(--mono);
+  font-weight: 600;
+  flex: none;
+}
+
+.mo-fields {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mo-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+}
+
+.mo-value-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.mo-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mo-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.mo-halt {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--text);
+}
+
+.mo-actions {
+  display: flex;
+  flex: none;
+}
+
+/* Shared input styling within the designer */
+
+.isa-designer input,
+.isa-designer select,
+.isa-designer textarea {
+  font: 12.5px var(--sans);
+  color: var(--text-h);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 6px;
+}
+
+.isa-designer input[type='number'] {
+  width: 64px;
+}
+
+.isa-designer input[type='checkbox'] {
+  width: auto;
+}
+
+.isa-designer input:focus-visible,
+.isa-designer select:focus-visible,
+.isa-designer textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+/* --- Problems strip --- */
+
+.isa-problems {
+  flex: none;
+  max-height: 160px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  background: var(--bg-panel);
+  padding: 8px 14px;
+}
+
+.isa-problems h3 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.isa-problems-count {
+  color: var(--accent);
+}
+
+.isa-problems ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.problem {
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.problem-error {
+  color: #d64545;
+}
+
+:root[data-theme='dark'] .problem-error {
+  color: #ff8a8a;
+}
+
+.problem-source {
+  font-family: var(--mono);
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+/* --- Toolbar view tabs --- */
+
+.toolbar-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+}

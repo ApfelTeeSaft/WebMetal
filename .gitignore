@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.local
+
+# C++ / CMake build directories
+wasm/build/
+wasm/build-*/
+
+# Local Emscripten SDK (scripts/build-wasm.sh --install)
+.emsdk/
+
+# Generated wasm artifacts consumed by the frontend (scripts/build-wasm.sh)
+frontend/public/wasm/
+
+# Editor and OS noise
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.log

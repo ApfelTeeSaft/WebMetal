@@ -1,0 +1,661 @@
+{
+  "formatVersion": 3,
+  "metadata": {
+    "name": "TOY-CPU",
+    "author": "WebMetal examples",
+    "description": "A four-register machine with register-to-register arithmetic, load/store, and branching - one step up from EDU-CORE.",
+    "createdAt": "2026-07-17T00:00:00.000Z",
+    "generator": {
+      "app": "WebMetal",
+      "version": "0.12.0"
+    }
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "note-title",
+        "type": "comment",
+        "position": {
+          "x": 40,
+          "y": -180
+        },
+        "data": {
+          "name": "NOTE1",
+          "doc": "",
+          "params": {
+            "text": "TOY-CPU - four general registers (R0-R3) instead of a single accumulator.\n\nArithmetic works register-to-register (ADD R0, R1), so the register file has two read ports feeding the ALU. LDR/STR move data between registers and memory; JMP/JNZ redirect the program counter."
+          }
+        }
+      },
+      {
+        "id": "note-regfile",
+        "type": "comment",
+        "position": {
+          "x": 940,
+          "y": 20
+        },
+        "data": {
+          "name": "NOTE2",
+          "doc": "",
+          "params": {
+            "text": "The register file’s Read A port feeds both the ALU and the memory write path (STR stores a register). Write-back always comes from the ALU result bus."
+          }
+        }
+      },
+      {
+        "id": "rf",
+        "type": "registerFile",
+        "position": {
+          "x": 40,
+          "y": 40
+        },
+        "data": {
+          "name": "R",
+          "doc": "Four 8-bit general-purpose registers, R0-R3. Read ports A/B feed the ALU; the write port takes ALU results.",
+          "params": {
+            "count": 4,
+            "width": 8
+          }
+        }
+      },
+      {
+        "id": "alu",
+        "type": "alu",
+        "position": {
+          "x": 340,
+          "y": 40
+        },
+        "data": {
+          "name": "ALU",
+          "doc": "Adds or subtracts two registers and reports Z/N/C to the flags block.",
+          "params": {
+            "width": 8
+          }
+        }
+      },
+      {
+        "id": "flags",
+        "type": "flags",
+        "position": {
+          "x": 640,
+          "y": 40
+        },
+        "data": {
+          "name": "FLAGS",
+          "doc": "Z (zero), N (negative), C (carry / no-borrow). JNZ tests Z.",
+          "params": {
+            "flags": "Z,N,C"
+          }
+        }
+      },
+      {
+        "id": "pc",
+        "type": "pc",
+        "position": {
+          "x": 40,
+          "y": 320
+        },
+        "data": {
+          "name": "PC",
+          "doc": "8-bit program counter addressing MAIN’s 256 words. JMP and JNZ load it with a target address.",
+          "params": {
+            "width": 8
+          }
+        }
+      },
+      {
+        "id": "main",
+        "type": "memory",
+        "position": {
+          "x": 340,
+          "y": 320
+        },
+        "data": {
+          "name": "MAIN",
+          "doc": "Unified program + data memory: 256 × 8-bit words. LDR/STR read and write it below the program.",
+          "params": {
+            "size": 256,
+            "width": 8
+          }
+        }
+      },
+      {
+        "id": "dec",
+        "type": "decoder",
+        "position": {
+          "x": 640,
+          "y": 320
+        },
+        "data": {
+          "name": "DEC",
+          "doc": "Splits fetched words into opcode, register selectors, and the immediate/address operand.",
+          "params": {}
+        }
+      },
+      {
+        "id": "ctl",
+        "type": "control",
+        "position": {
+          "x": 940,
+          "y": 320
+        },
+        "data": {
+          "name": "CTL",
+          "doc": "Drives the register-file write enable, memory read/write, PC increment/load, and flag latch signals.",
+          "params": {}
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "pc.out->main.addr",
+        "source": "pc",
+        "sourceHandle": "out",
+        "target": "main",
+        "targetHandle": "addr",
+        "kind": "data"
+      },
+      {
+        "id": "main.dout->dec.instr",
+        "source": "main",
+        "sourceHandle": "dout",
+        "target": "dec",
+        "targetHandle": "instr",
+        "kind": "data"
+      },
+      {
+        "id": "rf.ra->alu.a",
+        "source": "rf",
+        "sourceHandle": "ra",
+        "target": "alu",
+        "targetHandle": "a",
+        "kind": "data"
+      },
+      {
+        "id": "rf.rb->alu.b",
+        "source": "rf",
+        "sourceHandle": "rb",
+        "target": "alu",
+        "targetHandle": "b",
+        "kind": "data"
+      },
+      {
+        "id": "alu.result->rf.wdata",
+        "source": "alu",
+        "sourceHandle": "result",
+        "target": "rf",
+        "targetHandle": "wdata",
+        "kind": "data"
+      },
+      {
+        "id": "alu.flags->flags.in",
+        "source": "alu",
+        "sourceHandle": "flags",
+        "target": "flags",
+        "targetHandle": "in",
+        "kind": "data"
+      },
+      {
+        "id": "rf.ra->main.din",
+        "source": "rf",
+        "sourceHandle": "ra",
+        "target": "main",
+        "targetHandle": "din",
+        "kind": "data"
+      },
+      {
+        "id": "dec.imm->pc.next",
+        "source": "dec",
+        "sourceHandle": "imm",
+        "target": "pc",
+        "targetHandle": "next",
+        "kind": "data"
+      },
+      {
+        "id": "flags.out->ctl.flags",
+        "source": "flags",
+        "sourceHandle": "out",
+        "target": "ctl",
+        "targetHandle": "flags",
+        "kind": "data"
+      },
+      {
+        "id": "dec.ctl->ctl.decoded",
+        "source": "dec",
+        "sourceHandle": "ctl",
+        "target": "ctl",
+        "targetHandle": "decoded",
+        "kind": "control"
+      },
+      {
+        "id": "dec.ctl->alu.op",
+        "source": "dec",
+        "sourceHandle": "ctl",
+        "target": "alu",
+        "targetHandle": "op",
+        "kind": "control"
+      },
+      {
+        "id": "ctl.signals->rf.wen",
+        "source": "ctl",
+        "sourceHandle": "signals",
+        "target": "rf",
+        "targetHandle": "wen",
+        "kind": "control"
+      },
+      {
+        "id": "ctl.signals->rf.sel",
+        "source": "ctl",
+        "sourceHandle": "signals",
+        "target": "rf",
+        "targetHandle": "sel",
+        "kind": "control"
+      },
+      {
+        "id": "ctl.signals->pc.inc",
+        "source": "ctl",
+        "sourceHandle": "signals",
+        "target": "pc",
+        "targetHandle": "inc",
+        "kind": "control"
+      },
+      {
+        "id": "ctl.signals->pc.load",
+        "source": "ctl",
+        "sourceHandle": "signals",
+        "target": "pc",
+        "targetHandle": "load",
+        "kind": "control"
+      },
+      {
+        "id": "ctl.signals->flags.latch",
+        "source": "ctl",
+        "sourceHandle": "signals",
+        "target": "flags",
+        "targetHandle": "latch",
+        "kind": "control"
+      },
+      {
+        "id": "ctl.signals->main.write",
+        "source": "ctl",
+        "sourceHandle": "signals",
+        "target": "main",
+        "targetHandle": "write",
+        "kind": "control"
+      },
+      {
+        "id": "ctl.signals->main.read",
+        "source": "ctl",
+        "sourceHandle": "signals",
+        "target": "main",
+        "targetHandle": "read",
+        "kind": "control"
+      }
+    ],
+    "viewport": {
+      "x": 30,
+      "y": 210,
+      "zoom": 0.8
+    }
+  },
+  "isa": {
+    "description": "TOY-CPU: register-to-register arithmetic over four registers. Register selectors live in the top bits of word 1; addresses take a full word.",
+    "opcodeField": {
+      "offset": 0,
+      "width": 8
+    },
+    "instructions": [
+      {
+        "id": "toy-hlt",
+        "mnemonic": "HLT",
+        "opcode": 0,
+        "words": 1,
+        "operands": [],
+        "flagsAffected": [],
+        "doc": "Stop the machine.",
+        "microOps": [
+          {
+            "op": "halt"
+          }
+        ]
+      },
+      {
+        "id": "toy-ldi",
+        "mnemonic": "LDI",
+        "opcode": 1,
+        "words": 2,
+        "operands": [
+          {
+            "name": "rd",
+            "kind": "register",
+            "bank": "R",
+            "field": {
+              "word": 1,
+              "offset": 6,
+              "width": 2
+            }
+          },
+          {
+            "name": "value",
+            "kind": "immediate",
+            "field": {
+              "word": 1,
+              "offset": 0,
+              "width": 6
+            }
+          }
+        ],
+        "flagsAffected": [],
+        "doc": "Load a small immediate (0-63) into register rd.",
+        "microOps": [
+          {
+            "op": "move",
+            "dst": {
+              "kind": "reg",
+              "bank": "R",
+              "index": {
+                "kind": "operand",
+                "field": "rd"
+              }
+            },
+            "src": {
+              "kind": "operand",
+              "field": "value"
+            }
+          }
+        ]
+      },
+      {
+        "id": "toy-add",
+        "mnemonic": "ADD",
+        "opcode": 2,
+        "words": 2,
+        "operands": [
+          {
+            "name": "rd",
+            "kind": "register",
+            "bank": "R",
+            "field": {
+              "word": 1,
+              "offset": 6,
+              "width": 2
+            }
+          },
+          {
+            "name": "rs",
+            "kind": "register",
+            "bank": "R",
+            "field": {
+              "word": 1,
+              "offset": 4,
+              "width": 2
+            }
+          }
+        ],
+        "flagsAffected": [
+          "Z",
+          "N",
+          "C"
+        ],
+        "doc": "rd = rd + rs.",
+        "microOps": [
+          {
+            "op": "alu",
+            "fn": "add",
+            "width": 8,
+            "dst": {
+              "kind": "reg",
+              "bank": "R",
+              "index": {
+                "kind": "operand",
+                "field": "rd"
+              }
+            },
+            "a": {
+              "kind": "reg",
+              "bank": "R",
+              "index": {
+                "kind": "operand",
+                "field": "rd"
+              }
+            },
+            "b": {
+              "kind": "reg",
+              "bank": "R",
+              "index": {
+                "kind": "operand",
+                "field": "rs"
+              }
+            },
+            "setFlags": true
+          }
+        ]
+      },
+      {
+        "id": "toy-sub",
+        "mnemonic": "SUB",
+        "opcode": 3,
+        "words": 2,
+        "operands": [
+          {
+            "name": "rd",
+            "kind": "register",
+            "bank": "R",
+            "field": {
+              "word": 1,
+              "offset": 6,
+              "width": 2
+            }
+          },
+          {
+            "name": "rs",
+            "kind": "register",
+            "bank": "R",
+            "field": {
+              "word": 1,
+              "offset": 4,
+              "width": 2
+            }
+          }
+        ],
+        "flagsAffected": [
+          "Z",
+          "N",
+          "C"
+        ],
+        "doc": "rd = rd - rs.",
+        "microOps": [
+          {
+            "op": "alu",
+            "fn": "sub",
+            "width": 8,
+            "dst": {
+              "kind": "reg",
+              "bank": "R",
+              "index": {
+                "kind": "operand",
+                "field": "rd"
+              }
+            },
+            "a": {
+              "kind": "reg",
+              "bank": "R",
+              "index": {
+                "kind": "operand",
+                "field": "rd"
+              }
+            },
+            "b": {
+              "kind": "reg",
+              "bank": "R",
+              "index": {
+                "kind": "operand",
+                "field": "rs"
+              }
+            },
+            "setFlags": true
+          }
+        ]
+      },
+      {
+        "id": "toy-ldr",
+        "mnemonic": "LDR",
+        "opcode": 4,
+        "words": 3,
+        "operands": [
+          {
+            "name": "rd",
+            "kind": "register",
+            "bank": "R",
+            "field": {
+              "word": 1,
+              "offset": 6,
+              "width": 2
+            }
+          },
+          {
+            "name": "source",
+            "kind": "address",
+            "field": {
+              "word": 2,
+              "offset": 0,
+              "width": 8
+            }
+          }
+        ],
+        "flagsAffected": [],
+        "doc": "Load rd from a memory address.",
+        "microOps": [
+          {
+            "op": "load",
+            "memory": "MAIN",
+            "dst": {
+              "kind": "reg",
+              "bank": "R",
+              "index": {
+                "kind": "operand",
+                "field": "rd"
+              }
+            },
+            "addr": {
+              "kind": "operand",
+              "field": "source"
+            }
+          }
+        ]
+      },
+      {
+        "id": "toy-str",
+        "mnemonic": "STR",
+        "opcode": 5,
+        "words": 3,
+        "operands": [
+          {
+            "name": "rs",
+            "kind": "register",
+            "bank": "R",
+            "field": {
+              "word": 1,
+              "offset": 6,
+              "width": 2
+            }
+          },
+          {
+            "name": "target",
+            "kind": "address",
+            "field": {
+              "word": 2,
+              "offset": 0,
+              "width": 8
+            }
+          }
+        ],
+        "flagsAffected": [],
+        "doc": "Store rs to a memory address.",
+        "microOps": [
+          {
+            "op": "store",
+            "memory": "MAIN",
+            "addr": {
+              "kind": "operand",
+              "field": "target"
+            },
+            "src": {
+              "kind": "reg",
+              "bank": "R",
+              "index": {
+                "kind": "operand",
+                "field": "rs"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "toy-jmp",
+        "mnemonic": "JMP",
+        "opcode": 6,
+        "words": 2,
+        "operands": [
+          {
+            "name": "target",
+            "kind": "address",
+            "field": {
+              "word": 1,
+              "offset": 0,
+              "width": 8
+            }
+          }
+        ],
+        "flagsAffected": [],
+        "doc": "Jump unconditionally.",
+        "microOps": [
+          {
+            "op": "jump",
+            "target": {
+              "kind": "operand",
+              "field": "target"
+            }
+          }
+        ]
+      },
+      {
+        "id": "toy-jnz",
+        "mnemonic": "JNZ",
+        "opcode": 7,
+        "words": 2,
+        "operands": [
+          {
+            "name": "target",
+            "kind": "address",
+            "field": {
+              "word": 1,
+              "offset": 0,
+              "width": 8
+            }
+          }
+        ],
+        "flagsAffected": [],
+        "doc": "Jump when the Z flag is clear (last result was not zero).",
+        "microOps": [
+          {
+            "op": "branch",
+            "flag": "Z",
+            "ifSet": false,
+            "target": {
+              "kind": "operand",
+              "field": "target"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "programs": [
+    {
+      "id": "toy-demo",
+      "name": "sum 5..1",
+      "source": "; TOY-CPU demo - sum the numbers 5..1 into R0.\n; R1 counts down; R2 holds the constant 1.\n\n  LDI R0, #0    ; running total\n  LDI R1, #5    ; loop counter\n  LDI R2, #1    ; decrement amount\nloop:\n  ADD R0, R1    ; total += counter\n  SUB R1, R2    ; counter -= 1, sets Z at zero\n  JNZ loop\n  STR R0, 64    ; MEM[64] = 15 (0x0F)\n  HLT\n"
+    }
+  ]
+}

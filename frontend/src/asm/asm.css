@@ -1,0 +1,177 @@
+.asm-tab {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.asm-program-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+
+.asm-program-bar select {
+  font: 12.5px var(--mono);
+  color: var(--text-h);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 6px;
+  max-width: 160px;
+}
+
+.asm-bar-spacer {
+  flex: 1;
+}
+
+.asm-editor {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.asm-editor .cm-editor {
+  height: 100%;
+  background: var(--bg-panel);
+  color: var(--text-h);
+  font-size: 13px;
+}
+
+.asm-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.asm-editor .cm-scroller {
+  font-family: var(--mono);
+  line-height: 1.5;
+}
+
+.asm-editor .cm-gutters {
+  background: var(--bg);
+  color: var(--text);
+  border-right: 1px solid var(--border);
+}
+
+.asm-editor .cm-activeLine {
+  background: var(--hover-bg);
+}
+
+.asm-editor .cm-activeLineGutter {
+  background: var(--hover-bg);
+}
+
+.asm-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  font-size: 13px;
+  padding: 12px;
+}
+
+/* --- Output tab --- */
+
+.asm-output {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.asm-status {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.asm-status-ok {
+  color: #2e9e44;
+}
+
+.asm-status-err {
+  color: #d64545;
+}
+
+:root[data-theme='dark'] .asm-status-ok {
+  color: #6fd784;
+}
+
+:root[data-theme='dark'] .asm-status-err {
+  color: #ff8a8a;
+}
+
+.asm-diags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.asm-diag {
+  font: 12.5px var(--mono);
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.asm-diag:hover {
+  background: var(--hover-bg);
+}
+
+.asm-diag-error {
+  color: #d64545;
+}
+
+:root[data-theme='dark'] .asm-diag-error {
+  color: #ff8a8a;
+}
+
+.asm-diag-pos {
+  opacity: 0.7;
+}
+
+.asm-dump {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.asm-segment {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.asm-seg-addr {
+  color: var(--accent);
+  flex: none;
+}
+
+.asm-seg-bytes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.asm-byte {
+  color: var(--text-h);
+}
+
+.asm-labels {
+  color: var(--text);
+  font-size: 12px;
+}

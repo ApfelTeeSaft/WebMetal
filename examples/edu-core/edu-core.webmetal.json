@@ -1,0 +1,525 @@
+{
+  "formatVersion": 3,
+  "metadata": {
+    "name": "EDU-CORE",
+    "author": "WebMetal examples",
+    "description": "A minimal educational CPU: one accumulator, six instructions, and a single 256-word memory. The smallest design that can run a real loop.",
+    "createdAt": "2026-07-17T00:00:00.000Z",
+    "generator": {
+      "app": "WebMetal",
+      "version": "0.12.0"
+    }
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "note-title",
+        "type": "comment",
+        "position": {
+          "x": 40,
+          "y": -180
+        },
+        "data": {
+          "name": "NOTE1",
+          "doc": "",
+          "params": {
+            "text": "EDU-CORE - a minimal 8-bit accumulator machine.\n\nFollow a wire from PC1 to MEM to DEC1 to see how an instruction is fetched and decoded. Open the Instruction Set tab to see how each of the six instructions is written as micro-ops, then press Run to watch the demo program count down."
+          }
+        }
+      },
+      {
+        "id": "note-execute",
+        "type": "comment",
+        "position": {
+          "x": 940,
+          "y": 20
+        },
+        "data": {
+          "name": "NOTE2",
+          "doc": "",
+          "params": {
+            "text": "Execute path: the ALU combines ACC with the decoded immediate. Results latch back into ACC; Z and N latch into FLAGS1, where JNZ can test them."
+          }
+        }
+      },
+      {
+        "id": "acc",
+        "type": "register",
+        "position": {
+          "x": 40,
+          "y": 40
+        },
+        "data": {
+          "name": "ACC",
+          "doc": "The accumulator - the machine’s only general-purpose register. Every ALU result lands here, and STA writes it to memory.",
+          "params": {
+            "width": 8
+          }
+        }
+      },
+      {
+        "id": "alu1",
+        "type": "alu",
+        "position": {
+          "x": 340,
+          "y": 40
+        },
+        "data": {
+          "name": "ALU1",
+          "doc": "Performs ADD and SUB on the accumulator and the instruction’s immediate operand, and reports Zero/Negative to the flags block.",
+          "params": {
+            "width": 8
+          }
+        }
+      },
+      {
+        "id": "flags1",
+        "type": "flags",
+        "position": {
+          "x": 640,
+          "y": 40
+        },
+        "data": {
+          "name": "FLAGS1",
+          "doc": "Two status flags: Z (last result was zero) and N (top bit of the last result). JNZ tests Z.",
+          "params": {
+            "flags": "Z,N"
+          }
+        }
+      },
+      {
+        "id": "pc1",
+        "type": "pc",
+        "position": {
+          "x": 40,
+          "y": 320
+        },
+        "data": {
+          "name": "PC1",
+          "doc": "Holds the address of the next instruction word. 8 bits wide because MEM has 256 words (2⁸). The control unit increments it past each instruction; JNZ can load it with a branch target instead.",
+          "params": {
+            "width": 8
+          }
+        }
+      },
+      {
+        "id": "mem",
+        "type": "memory",
+        "position": {
+          "x": 340,
+          "y": 320
+        },
+        "data": {
+          "name": "MEM",
+          "doc": "Unified program + data memory: 256 words of 8 bits. Instructions are fetched from here, and STA writes the accumulator back into it.",
+          "params": {
+            "size": 256,
+            "width": 8
+          }
+        }
+      },
+      {
+        "id": "dec1",
+        "type": "decoder",
+        "position": {
+          "x": 640,
+          "y": 320
+        },
+        "data": {
+          "name": "DEC1",
+          "doc": "Splits a fetched instruction into its opcode (word 0) and its immediate/address operand (word 1).",
+          "params": {}
+        }
+      },
+      {
+        "id": "ctl1",
+        "type": "control",
+        "position": {
+          "x": 940,
+          "y": 320
+        },
+        "data": {
+          "name": "CTL1",
+          "doc": "Sequences fetch -> decode -> execute: asserts the load, increment, latch, and write signals that make the datapath move.",
+          "params": {}
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "pc1.out->mem.addr",
+        "source": "pc1",
+        "sourceHandle": "out",
+        "target": "mem",
+        "targetHandle": "addr",
+        "kind": "data"
+      },
+      {
+        "id": "mem.dout->dec1.instr",
+        "source": "mem",
+        "sourceHandle": "dout",
+        "target": "dec1",
+        "targetHandle": "instr",
+        "kind": "data"
+      },
+      {
+        "id": "acc.out->alu1.a",
+        "source": "acc",
+        "sourceHandle": "out",
+        "target": "alu1",
+        "targetHandle": "a",
+        "kind": "data"
+      },
+      {
+        "id": "dec1.imm->alu1.b",
+        "source": "dec1",
+        "sourceHandle": "imm",
+        "target": "alu1",
+        "targetHandle": "b",
+        "kind": "data"
+      },
+      {
+        "id": "alu1.result->acc.in",
+        "source": "alu1",
+        "sourceHandle": "result",
+        "target": "acc",
+        "targetHandle": "in",
+        "kind": "data"
+      },
+      {
+        "id": "alu1.flags->flags1.in",
+        "source": "alu1",
+        "sourceHandle": "flags",
+        "target": "flags1",
+        "targetHandle": "in",
+        "kind": "data"
+      },
+      {
+        "id": "acc.out->mem.din",
+        "source": "acc",
+        "sourceHandle": "out",
+        "target": "mem",
+        "targetHandle": "din",
+        "kind": "data"
+      },
+      {
+        "id": "dec1.imm->pc1.next",
+        "source": "dec1",
+        "sourceHandle": "imm",
+        "target": "pc1",
+        "targetHandle": "next",
+        "kind": "data"
+      },
+      {
+        "id": "flags1.out->ctl1.flags",
+        "source": "flags1",
+        "sourceHandle": "out",
+        "target": "ctl1",
+        "targetHandle": "flags",
+        "kind": "data"
+      },
+      {
+        "id": "dec1.ctl->ctl1.decoded",
+        "source": "dec1",
+        "sourceHandle": "ctl",
+        "target": "ctl1",
+        "targetHandle": "decoded",
+        "kind": "control"
+      },
+      {
+        "id": "dec1.ctl->alu1.op",
+        "source": "dec1",
+        "sourceHandle": "ctl",
+        "target": "alu1",
+        "targetHandle": "op",
+        "kind": "control"
+      },
+      {
+        "id": "ctl1.signals->acc.load",
+        "source": "ctl1",
+        "sourceHandle": "signals",
+        "target": "acc",
+        "targetHandle": "load",
+        "kind": "control"
+      },
+      {
+        "id": "ctl1.signals->pc1.inc",
+        "source": "ctl1",
+        "sourceHandle": "signals",
+        "target": "pc1",
+        "targetHandle": "inc",
+        "kind": "control"
+      },
+      {
+        "id": "ctl1.signals->pc1.load",
+        "source": "ctl1",
+        "sourceHandle": "signals",
+        "target": "pc1",
+        "targetHandle": "load",
+        "kind": "control"
+      },
+      {
+        "id": "ctl1.signals->flags1.latch",
+        "source": "ctl1",
+        "sourceHandle": "signals",
+        "target": "flags1",
+        "targetHandle": "latch",
+        "kind": "control"
+      },
+      {
+        "id": "ctl1.signals->mem.write",
+        "source": "ctl1",
+        "sourceHandle": "signals",
+        "target": "mem",
+        "targetHandle": "write",
+        "kind": "control"
+      },
+      {
+        "id": "ctl1.signals->mem.read",
+        "source": "ctl1",
+        "sourceHandle": "signals",
+        "target": "mem",
+        "targetHandle": "read",
+        "kind": "control"
+      }
+    ],
+    "viewport": {
+      "x": 30,
+      "y": 210,
+      "zoom": 0.8
+    }
+  },
+  "isa": {
+    "description": "EDU-CORE: six instructions around a single accumulator. The opcode fills word 0; the operand (if any) fills word 1.",
+    "opcodeField": {
+      "offset": 0,
+      "width": 8
+    },
+    "instructions": [
+      {
+        "id": "edu-hlt",
+        "mnemonic": "HLT",
+        "opcode": 0,
+        "words": 1,
+        "operands": [],
+        "flagsAffected": [],
+        "doc": "Stop the machine.",
+        "microOps": [
+          {
+            "op": "halt"
+          }
+        ]
+      },
+      {
+        "id": "edu-ldi",
+        "mnemonic": "LDI",
+        "opcode": 1,
+        "words": 2,
+        "operands": [
+          {
+            "name": "value",
+            "kind": "immediate",
+            "field": {
+              "word": 1,
+              "offset": 0,
+              "width": 8
+            }
+          }
+        ],
+        "flagsAffected": [],
+        "doc": "Load an immediate value into the accumulator.",
+        "microOps": [
+          {
+            "op": "move",
+            "dst": {
+              "kind": "reg",
+              "bank": "ACC",
+              "index": {
+                "kind": "literal",
+                "value": 0
+              }
+            },
+            "src": {
+              "kind": "operand",
+              "field": "value"
+            }
+          }
+        ]
+      },
+      {
+        "id": "edu-add",
+        "mnemonic": "ADD",
+        "opcode": 2,
+        "words": 2,
+        "operands": [
+          {
+            "name": "value",
+            "kind": "immediate",
+            "field": {
+              "word": 1,
+              "offset": 0,
+              "width": 8
+            }
+          }
+        ],
+        "flagsAffected": [
+          "Z",
+          "N"
+        ],
+        "doc": "Add an immediate to the accumulator.",
+        "microOps": [
+          {
+            "op": "alu",
+            "fn": "add",
+            "width": 8,
+            "dst": {
+              "kind": "reg",
+              "bank": "ACC",
+              "index": {
+                "kind": "literal",
+                "value": 0
+              }
+            },
+            "a": {
+              "kind": "reg",
+              "bank": "ACC",
+              "index": {
+                "kind": "literal",
+                "value": 0
+              }
+            },
+            "b": {
+              "kind": "operand",
+              "field": "value"
+            },
+            "setFlags": true
+          }
+        ]
+      },
+      {
+        "id": "edu-sub",
+        "mnemonic": "SUB",
+        "opcode": 3,
+        "words": 2,
+        "operands": [
+          {
+            "name": "value",
+            "kind": "immediate",
+            "field": {
+              "word": 1,
+              "offset": 0,
+              "width": 8
+            }
+          }
+        ],
+        "flagsAffected": [
+          "Z",
+          "N"
+        ],
+        "doc": "Subtract an immediate from the accumulator.",
+        "microOps": [
+          {
+            "op": "alu",
+            "fn": "sub",
+            "width": 8,
+            "dst": {
+              "kind": "reg",
+              "bank": "ACC",
+              "index": {
+                "kind": "literal",
+                "value": 0
+              }
+            },
+            "a": {
+              "kind": "reg",
+              "bank": "ACC",
+              "index": {
+                "kind": "literal",
+                "value": 0
+              }
+            },
+            "b": {
+              "kind": "operand",
+              "field": "value"
+            },
+            "setFlags": true
+          }
+        ]
+      },
+      {
+        "id": "edu-sta",
+        "mnemonic": "STA",
+        "opcode": 4,
+        "words": 2,
+        "operands": [
+          {
+            "name": "target",
+            "kind": "address",
+            "field": {
+              "word": 1,
+              "offset": 0,
+              "width": 8
+            }
+          }
+        ],
+        "flagsAffected": [],
+        "doc": "Store the accumulator to a memory address.",
+        "microOps": [
+          {
+            "op": "store",
+            "memory": "MEM",
+            "addr": {
+              "kind": "operand",
+              "field": "target"
+            },
+            "src": {
+              "kind": "reg",
+              "bank": "ACC",
+              "index": {
+                "kind": "literal",
+                "value": 0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "edu-jnz",
+        "mnemonic": "JNZ",
+        "opcode": 5,
+        "words": 2,
+        "operands": [
+          {
+            "name": "target",
+            "kind": "address",
+            "field": {
+              "word": 1,
+              "offset": 0,
+              "width": 8
+            }
+          }
+        ],
+        "flagsAffected": [],
+        "doc": "Jump to an address when the Z flag is clear (last result was not zero).",
+        "microOps": [
+          {
+            "op": "branch",
+            "flag": "Z",
+            "ifSet": false,
+            "target": {
+              "kind": "operand",
+              "field": "target"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "programs": [
+    {
+      "id": "edu-demo",
+      "name": "countdown",
+      "source": "; EDU-CORE demo - count down from 3.\n; Each pass stores the counter to address 32 (0x20),\n; so you can watch MEM[0x20] change in the Run view.\n\n  LDI #3        ; ACC = 3\nloop:\n  STA 32        ; MEM[32] = ACC\n  SUB #1        ; ACC = ACC - 1, sets Z when it reaches 0\n  JNZ loop      ; repeat until ACC == 0\n  HLT           ; done: MEM[32] ends at 1, ACC at 0\n"
+    }
+  ]
+}

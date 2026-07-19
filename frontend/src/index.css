@@ -1,0 +1,99 @@
+:root {
+  --text: #5b6472;
+  --text-h: #0c1220;
+  --bg: #f5f6f8;
+  --bg-panel: #ffffff;
+  --bg-canvas: #eef0f3;
+  --canvas-dot: #cdd2da;
+  --border: #e2e5ea;
+  --hover-bg: rgba(12, 18, 32, 0.06);
+  --code-bg: #eef1f5;
+  --accent: #2874d0;
+  --accent-contrast: #ffffff;
+  --accent-bg: rgba(40, 116, 208, 0.1);
+  --accent-border: rgba(40, 116, 208, 0.45);
+
+  /* Assembly token colors (used by the CodeMirror highlight style) */
+  --asm-comment: #8a94a3;
+  --asm-mnemonic: #2874d0;
+  --asm-register: #b0501a;
+  --asm-number: #1a7f4b;
+  --asm-label: #8340bf;
+  --asm-directive: #a3760a;
+  --asm-ident: #0c1220;
+  --asm-invalid: #d64545;
+  --shadow:
+    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 16px/145% var(--sans);
+  color-scheme: light;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme='dark'] {
+  --text: #9aa4b2;
+  --text-h: #f2f5f9;
+  --bg: #101216;
+  --bg-panel: #16191f;
+  --bg-canvas: #101216;
+  --canvas-dot: #2c313b;
+  --border: #2b2f3a;
+  --hover-bg: rgba(242, 245, 249, 0.08);
+  --code-bg: #1e222b;
+  --accent: #6aa9ee;
+  --accent-contrast: #0c1220;
+  --accent-bg: rgba(106, 169, 238, 0.14);
+  --accent-border: rgba(106, 169, 238, 0.5);
+
+  --asm-comment: #6f7a89;
+  --asm-mnemonic: #6aa9ee;
+  --asm-register: #f0a068;
+  --asm-number: #6fd784;
+  --asm-label: #c79bf2;
+  --asm-directive: #e0c060;
+  --asm-ident: #f2f5f9;
+  --asm-invalid: #ff8a8a;
+  --shadow:
+    rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-weight: 550;
+  color: var(--text-h);
+}
+
+p {
+  margin: 0;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--code-bg);
+  color: var(--text-h);
+}
+
+/* Keyboard-focus visibility for plain form controls (buttons/tabs have
+   their own rules in ui.css). */
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
