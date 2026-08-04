@@ -1,5 +1,5 @@
 {
-  "description": "WebMetal micro-op conformance vectors. Every engine implementation (TypeScript reference, C++/WASM) must pass all vectors. 'expect' blocks are partial: only listed values are compared. Semantics: docs/execution-model.md.",
+  "description": "WebMetal micro-op conformance vectors. Every engine implementation (TypeScript reference, C++/WASM) must pass all vectors. 'expect' blocks are partial: only listed values are compared.",
   "defaultModel": {
     "modelVersion": 1,
     "banks": [{ "name": "R", "width": 8, "count": 4 }],
